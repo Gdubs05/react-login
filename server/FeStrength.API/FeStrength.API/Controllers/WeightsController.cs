@@ -1,4 +1,5 @@
 ﻿using FeStrength.API.Models;
+using FeStrength.API.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
@@ -10,97 +11,66 @@ namespace FeStrength.API.Controllers
 
     public class WeightsController : ControllerBase
     {
-        private static List<WeightEntry> weights = new List<WeightEntry> {
-                new WeightEntry
-                {
-                    Id = 1,
-                    Weight = 160m,
-                    BodyFat = 13.2m,
-                    Date = new DateTime(2026, 11, 11)
-                },
-                new WeightEntry
-                {
-                    Id = 2,
-                    Weight = 170m,
-                    BodyFat = 13.2m,
-                    Date = new DateTime(2026, 11, 12)
-                },
-                new WeightEntry
-                {
-                    Id = 3,
-                    Weight = 180m,
-                    BodyFat = 13.2m,
-                    Date = new DateTime(2026, 11, 13)
-                },
+        private readonly WeightService weightService;
 
-         };
+        public WeightsController(WeightService weightService)
+        {
+            this.weightService = weightService;
+        }
+
+
 
         [HttpGet]
         public IActionResult GetAllWeightEntries()
         {
-            return Ok(weights);
+            return Ok(weightService.GetAllWeightEntries());
         }
 
+        
         [HttpGet("{id}")]
         public IActionResult GetWeightEntryById(int id)
         {
-
-            for (int i = 0; i < weights.Count; i++) {
-                if (weights[i].Id == id)
-                {
-                    return Ok(weights[i]);
-                }
+            var weightEntry = weightService.GetWeightEntryById(id);
+            if (weightEntry == null)
+            {
+                return NotFound();
             }
 
-            return NotFound();
+            return Ok(weightEntry);
+
         }
+
 
         [HttpPost]
-        public IActionResult AddWeightEntry(WeightEntry newWeight)
+        public IActionResult AddWeightEntry(WeightEntry newWeightEntry)
         {
-           int largestId = 0;
-           for(int i = 0; i<weights.Count; i++)
-            {
-                if (weights[i].Id > largestId)
-                {
-                    largestId = weights[i].Id;
-                }
-            }
-            newWeight.Id = largestId + 1;
-            weights.Add(newWeight);
+            var createdWeightEntry = weightService.AddWeightEntry(newWeightEntry);
             return CreatedAtAction(
                 nameof(GetWeightEntryById),
-                new { id = newWeight.Id },
-                newWeight
+                new { id = createdWeightEntry.Id },
+                createdWeightEntry
             );
         }
+
 
         [HttpPut("{id}")]
         public IActionResult UpdateWeightEntry(int id, WeightEntry updatedWeight)
         {
-            for (int i = 0; i < weights.Count; i++)
+            var updatedWeightEntry = weightService.UpdateWeightEntry(id, updatedWeight);
+            if(updatedWeightEntry == null)
             {
-                if (weights[i].Id == id)
-                {
-                    updatedWeight.Id = id;
-                    weights[i] = updatedWeight;
-                    return Ok(updatedWeight);
-                }
+                return NotFound();
             }
 
-            return NotFound();
+            return Ok(updatedWeightEntry);
         }
 
+        
         [HttpDelete("{id}")]
         public IActionResult DeleteWeightEntry(int id)
         {
-            for(int i = 0; i<weights.Count; i++)
-            {
-                if (weights[i].Id == id)
-                {
-                    weights.Remove(weights[i]);
-                    return Ok();
-                }
+            if (weightService.DeleteWeightEntry(id)){
+                return Ok();
             }
 
             return NotFound();

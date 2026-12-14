@@ -1,3 +1,5 @@
+using FeStrength.API.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +7,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Register the WeightService as a singleton
+builder.Services.AddSingleton<WeightService>();
 
 var app = builder.Build();
 
