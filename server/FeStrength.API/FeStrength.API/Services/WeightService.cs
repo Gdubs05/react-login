@@ -89,5 +89,24 @@ namespace FeStrength.API.Services {
             return false;
         }
 
+        public WeightEntry? GetMostRecentWeightEntry()
+        {
+            if (weights.Count == 0)
+            {
+                return null;
+            }
+
+            WeightEntry mostRecentWeightEntry = weights[0];
+            for (int i = 1; i < weights.Count; i++)
+            {
+                if (weights[i].Date > mostRecentWeightEntry.Date)
+                {
+                    mostRecentWeightEntry = weights[i];
+                }
+            }
+
+            return mostRecentWeightEntry;
+        }
+
     }
 }

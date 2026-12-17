@@ -75,5 +75,17 @@ namespace FeStrength.API.Controllers
 
             return NotFound();
         }
+
+        [HttpGet("recent")]
+        public IActionResult GetMostRecentWeightEntry()
+        {
+            var mostRecentWeightEntry = weightService.GetMostRecentWeightEntry();
+            if (mostRecentWeightEntry == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(mostRecentWeightEntry);
+        }
     }
 }
